@@ -92,6 +92,7 @@ interface DocumentViewerState {
   currentPage: number;
   totalPages: number;
   zoom: number;
+  rotation: number;
   isSignMode: boolean;
   placements: Array<{
     id: string;
@@ -105,6 +106,7 @@ interface DocumentViewerState {
   setCurrentPage: (page: number) => void;
   setTotalPages: (pages: number) => void;
   setZoom: (zoom: number) => void;
+  setRotation: (rotation: number) => void;
   toggleSignMode: () => void;
   addPlacement: (placement: Omit<DocumentViewerState["placements"][0], "id">) => void;
   updatePlacement: (id: string, updates: Partial<DocumentViewerState["placements"][0]>) => void;
@@ -116,11 +118,13 @@ export const useDocumentViewerStore = create<DocumentViewerState>((set) => ({
   currentPage: 1,
   totalPages: 1,
   zoom: 1,
+  rotation: 0,
   isSignMode: false,
   placements: [],
   setCurrentPage: (currentPage) => set({ currentPage }),
   setTotalPages: (totalPages) => set({ totalPages }),
   setZoom: (zoom) => set({ zoom }),
+  setRotation: (rotation) => set({ rotation }),
   toggleSignMode: () => set((state) => ({ isSignMode: !state.isSignMode })),
   addPlacement: (placement) =>
     set((state) => ({

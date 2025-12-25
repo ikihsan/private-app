@@ -37,12 +37,13 @@ import toast from "react-hot-toast";
 import Link from "next/link";
 import { Id } from "../../../convex/_generated/dataModel";
 
-type DocumentStatus = "draft" | "pending" | "signed";
+type DocumentStatus = "draft" | "pending_signature" | "signed" | "finalized";
 
 const statusConfig: Record<DocumentStatus, { label: string; color: string; icon: React.ReactNode }> = {
   draft: { label: "Draft", color: "bg-muted text-muted-foreground", icon: <FileText className="h-3 w-3" /> },
-  pending: { label: "Pending", color: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400", icon: <Clock className="h-3 w-3" /> },
+  pending_signature: { label: "Pending", color: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400", icon: <Clock className="h-3 w-3" /> },
   signed: { label: "Signed", color: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400", icon: <Check className="h-3 w-3" /> },
+  finalized: { label: "Finalized", color: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400", icon: <Check className="h-3 w-3" /> },
 };
 
 export default function DocumentsPage() {
@@ -50,7 +51,7 @@ export default function DocumentsPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [statusFilter, setStatusFilter] = useState<"all" | DocumentStatus>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "draft" | "pending_signature" | "signed" | "finalized">("all");
   const [uploading, setUploading] = useState(false);
 
   const documents = useQuery(
@@ -90,9 +91,9 @@ export default function DocumentsPage() {
       const fileId = await saveFile({
         token,
         storageId,
-        fileName: file.name,
-        fileType: file.type,
-        fileSize: file.size,
+        filename: file.name,
+        mimeType: file.type,
+        size: file.size,
       });
 
       // Create document
@@ -134,7 +135,7 @@ export default function DocumentsPage() {
         <Skeleton className="h-10 w-48" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <SkeletonCard key={i} hasFooter />
+            <SkeletonCard key={i} />
           ))}
         </div>
       </div>

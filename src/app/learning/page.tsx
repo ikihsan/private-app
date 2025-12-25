@@ -112,9 +112,9 @@ export default function LearningPage() {
       const fileId = await saveFile({
         token,
         storageId,
-        fileName: file.name,
-        fileType: file.type,
-        fileSize: file.size,
+        filename: file.name,
+        mimeType: file.type,
+        size: file.size,
       });
 
       // Create learning item
@@ -122,8 +122,8 @@ export default function LearningPage() {
         token,
         title: formData.title || file.name.replace(".pdf", ""),
         fileId: fileId as Id<"files">,
-        scheduledDate: formData.scheduledDate ? new Date(formData.scheduledDate).getTime() : undefined,
-        addToCalendar: !!formData.scheduledDate,
+        totalPages: 1, // Would determine from PDF in production
+        targetDate: formData.scheduledDate ? new Date(formData.scheduledDate).getTime() : undefined,
       });
 
       toast.success("Document added to learning!");
@@ -153,8 +153,8 @@ export default function LearningPage() {
         token,
         title: formData.title || "YouTube Video",
         youtubeUrl: formData.url,
-        scheduledDate: formData.scheduledDate ? new Date(formData.scheduledDate).getTime() : undefined,
-        addToCalendar: !!formData.scheduledDate,
+        youtubeVideoId: videoId,
+        targetDate: formData.scheduledDate ? new Date(formData.scheduledDate).getTime() : undefined,
       });
 
       toast.success("Video added to learning!");
@@ -178,9 +178,9 @@ export default function LearningPage() {
       await createPlaylistLearning({
         token,
         title: formData.title || "YouTube Playlist",
-        youtubePlaylistUrl: formData.url,
-        scheduledDate: formData.scheduledDate ? new Date(formData.scheduledDate).getTime() : undefined,
-        addToCalendar: !!formData.scheduledDate,
+        youtubeUrl: formData.url,
+        playlistId: playlistId,
+        targetDate: formData.scheduledDate ? new Date(formData.scheduledDate).getTime() : undefined,
       });
 
       toast.success("Playlist added to learning!");
@@ -195,7 +195,7 @@ export default function LearningPage() {
     if (!token) return;
 
     try {
-      await deleteLearningItem({ token, learningItemId: itemId });
+      await deleteLearningItem({ token, itemId });
       toast.success("Learning item deleted");
     } catch (error: any) {
       toast.error(error.message || "Failed to delete item");
@@ -224,7 +224,7 @@ export default function LearningPage() {
         <Skeleton className="h-10 w-48" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <SkeletonCard key={i} hasFooter />
+            <SkeletonCard key={i} />
           ))}
         </div>
       </div>
